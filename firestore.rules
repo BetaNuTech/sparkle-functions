@@ -28,8 +28,33 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/users/$(request.auth.uid));
     }
 
-    match /{document=**} {
-      allow read, write: if isMember();
+    // User records decide who is an admin, who is corporate, and which teams
+    // and properties a person can reach, so only the API may create, delete or
+    // change them. The exception is a member's own name, push setting and sign
+    // in stamp, which the iOS app saves directly. Fields sent back unchanged
+    // are not counted as affected.
+    match /users/{userId} {
+      allow read: if isMember();
+      allow update: if request.auth != null
+        && request.auth.uid == userId
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'firstName',
+          'lastName',
+          'pushOptOut',
+          'lastSignInDate',
+          'lastUserAgent'
+        ]);
+    }
+
+    // Everything else is open to members, apart from `system`, which holds the
+    // credentials for our integrations and is only ever used by the API.
+    //
+    // Rules are additive: a request is allowed if any matching block allows it.
+    // So both collections must be left out here, or this block would undo the
+    // limits above.
+    match /{collection}/{document=**} {
+      allow read, write: if isMember()
+        && !(collection in ['users', 'system']);
     }
   }
 }

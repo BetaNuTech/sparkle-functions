@@ -71,6 +71,33 @@ describe('Users | API | PATCH', () => {
     expect(res.body.errors[0].detail).to.contain('do not have permission');
   });
 
+  // Uses the real permission check, so that every field listed is covered by it
+  it('rejects every permission level update from a non admin', async () => {
+    sinon.stub(usersModel, 'getCustomClaims').resolves({});
+    const setClaims = sinon.stub(usersModel, 'upsertCustomClaims').resolves();
+    const updates = [
+      { admin: true },
+      { admin: false },
+      { corporate: true },
+      { corporate: false },
+      { isDisabled: true },
+      { courtesyOfficer: true },
+      { teams: { team: true } },
+      { properties: { property: true } },
+      { superAdmin: true },
+    ];
+
+    for (let i = 0; i < updates.length; i++) {
+      const res = await request(createApp())
+        .patch('/t/1?incognitoMode=true')
+        .send(updates[i]);
+
+      expect(res.status, JSON.stringify(updates[i])).to.equal(401);
+    }
+
+    expect(setClaims.called).to.equal(false, 'did not update custom claims');
+  });
+
   it('rejects request to create a corporate/admin user', async () => {
     const res = await request(createApp())
       .patch('/t/1?incognitoMode=true')
