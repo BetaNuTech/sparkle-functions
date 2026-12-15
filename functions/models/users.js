@@ -543,7 +543,7 @@ module.exports = modelSetup({
     const isSuperUserUpdate = hasUpdates.superAdmin;
     const isPermissionLevelUpdate = Boolean(
       hasUpdates.admin ||
-        hasUpdates.coroprate ||
+        hasUpdates.corporate ||
         hasUpdates.teams ||
         hasUpdates.properties ||
         hasUpdates.isDisabled ||

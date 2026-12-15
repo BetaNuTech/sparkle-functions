@@ -222,6 +222,21 @@ describe('Utils | Auth Firebase User', () => {
       .expect(200);
   });
 
+  it('should identify the user by their token, never by their own record', () => {
+    const db = createDbStub({}, { id: 'some-admin-id', firstName: 'Pat' });
+    const auth = createAuthStub({}, { uid: 'token-user-id' });
+
+    // Execute & Get Result
+    const app = createApp(authUser(db, auth), (req, res) =>
+      res.status(200).send({ id: req.user.id, firstName: req.user.firstName })
+    );
+
+    return request(app)
+      .get(`/${PROPERTY_ID}`)
+      .set('Authorization', 'fb-jwt 123')
+      .expect(200, { id: 'token-user-id', firstName: 'Pat' });
+  });
+
   it('should authorize the lowest level when many levels permitted', () => {
     const db = createDbStub({}, { properties: { [PROPERTY_ID]: true } }); // property access only
     const auth = createAuthStub();
