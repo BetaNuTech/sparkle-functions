@@ -102,7 +102,8 @@ module.exports = function authFirebaseUser(
       // set request user
       req.user = req.user || {};
       Object.assign(req.user, user);
-      req.user.id = req.user.id || decodedToken.uid; // add user ID
+      // Always the verified token's user, whatever their record says
+      req.user.id = decodedToken.uid;
 
       next();
     } catch (err) {
