@@ -784,7 +784,80 @@ describe('Inspections PATCH TEMPLATE | API | PATCH Template', () => {
     expect(res.body.meta, 'no warnings').to.equal(undefined);
     expect(publish.called, 'report event published').to.equal(true);
   });
+
+  it('waits for the PDF report request to be published before responding', async () => {
+    const { inspectionId, update } = stubCompletingInspection();
+    let isPublished = false;
+    sinon.stub(PUBLISHER, 'publish').callsFake(async () => {
+      await new Promise(resolve => setTimeout(resolve, 50));
+      isPublished = true;
+    });
+
+    await request(createApp())
+      .patch(`/t/${inspectionId}?incognitoMode=true`)
+      .send(update)
+      .expect(201);
+
+    expect(isPublished).to.equal(true);
+  });
+
+  it('confirms a saved update even when the PDF report request cannot be published', async () => {
+    const { inspectionId, update } = stubCompletingInspection();
+    sinon.stub(PUBLISHER, 'publish').rejects(Error('publish timeout'));
+
+    const res = await request(createApp())
+      .patch(`/t/${inspectionId}?incognitoMode=true`)
+      .send(update)
+      .expect('Content-Type', /application\/vnd.api\+json/)
+      .expect(201);
+
+    expect(res.body.data.id).to.equal(inspectionId);
+  });
 });
+
+/**
+ * Stub the database for an inspection
+ * that the returned update will complete
+ * @return {Object} - inspectionId & update
+ */
+function stubCompletingInspection() {
+  const propertyId = uuid();
+  const inspectionId = uuid();
+  const sectionId = uuid();
+  const itemId = uuid();
+  const inspection = mocking.createInspection({
+    template: mocking.createTemplate({
+      name: 'test',
+      requireDeficientItemNoteAndPhoto: false,
+      sections: { [sectionId]: mocking.createSection() },
+      items: {
+        [itemId]: mocking.createIncompleteMainInputItem(
+          'twoactions_checkmarkx',
+          { sectionId }
+        ),
+      },
+    }),
+    inspectionCompleted: false,
+    totalItems: 1,
+    itemsCompleted: 0,
+    property: propertyId,
+  });
+
+  sinon
+    .stub(inspectionsModel, 'findRecord')
+    .resolves(firebase.createDocSnapshot(inspectionId, inspection));
+  sinon.stub(inspectionsModel, 'setRecord').resolves();
+  sinon
+    .stub(propertiesModel, 'findRecord')
+    .resolves(firebase.createDocSnapshot(propertyId, mocking.createProperty()));
+
+  return {
+    inspectionId,
+    update: {
+      items: { [itemId]: { mainInputSelected: true, mainInputSelection: 0 } },
+    },
+  };
+}
 
 function createApp() {
   const app = express();

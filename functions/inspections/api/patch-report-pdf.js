@@ -201,15 +201,9 @@ module.exports = function createPatchReportPdfHandler(
       return send500Error(err, 'Inspection update failed', 'unexpected error');
     }
 
-    // Send updated inspection
-    res.status(201).send({
-      data: {
-        id: inspectionId,
-        type: 'inspection',
-        attributes: updates,
-      },
-    });
-
+    // Request the report before responding. Cloud
+    // Functions throttles the CPU once a response is
+    // sent, which stalls or drops any later publish
     try {
       await completePublisher.publish(
         Buffer.from(
@@ -222,7 +216,20 @@ module.exports = function createPatchReportPdfHandler(
         `${PREFIX} published completed inspection report request for: "${inspectionId}" successfully`
       );
     } catch (err) {
-      log.error(`${PREFIX} publish event failed: ${err}`);
+      return send500Error(
+        err,
+        'publish event failed',
+        'PDF report could not be requested, please try again'
+      );
     }
+
+    // Send updated inspection
+    res.status(201).send({
+      data: {
+        id: inspectionId,
+        type: 'inspection',
+        attributes: updates,
+      },
+    });
   };
 };
