@@ -839,7 +839,7 @@ function getYardiMessageError(result) {
   const message = messages && messages[0] && messages[0].Message;
   if (!message || !isArray(message)) return '';
   return message
-    .map(msg => `${msg && msg._ !== undefined ? msg._ : msg}`.trim())
+    .map(helpers.yardiText)
     .filter(Boolean)
     .join(', ');
 }

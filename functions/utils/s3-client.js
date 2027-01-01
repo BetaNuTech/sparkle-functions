@@ -1,13 +1,15 @@
-const AWS = require('aws-sdk');
+const { S3 } = require('@aws-sdk/client-s3');
 const CONFIG = require('../config');
 
 const PREFIX = 'utils: s3-client:';
 
-const target = new AWS.S3({
-  region: 'USEast2',
-  endpoint: CONFIG.s3.endpoint,
-  accessKeyId: CONFIG.s3.accessKeyId,
-  secretAccessKey: CONFIG.s3.secretAccessKey,
+const target = new S3({
+  region: CONFIG.s3.region,
+  followRegionRedirects: true, // when bucket is in another region
+  credentials: {
+    accessKeyId: CONFIG.s3.accessKeyId,
+    secretAccessKey: CONFIG.s3.secretAccessKey,
+  },
 });
 
 /**

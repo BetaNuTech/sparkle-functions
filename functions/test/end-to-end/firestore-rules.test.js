@@ -214,9 +214,9 @@ async function expectRules(tests) {
   const { body } = await got.post(
     `https://firebaserules.googleapis.com/v1/projects/${projectId}:test`,
     {
-      json: true,
+      responseType: 'json',
       headers: { Authorization: `Bearer ${token.access_token}` },
-      body: {
+      json: {
         source: { files: [{ name: 'firestore.rules', content: RULES }] },
         testSuite: { testCases: tests.map(({ testCase }) => testCase) },
       },

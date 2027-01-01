@@ -24,12 +24,10 @@ module.exports = {
         {
           headers: {
             authorization: `fb-jwt ${globalApiConfig.authToken}`,
-            'content-type': 'application/json',
           },
           responseType: 'json',
           method: 'PATCH',
-          json: true,
-          body: { team: slackTeamId || null },
+          json: { team: slackTeamId || null },
         }
       );
 

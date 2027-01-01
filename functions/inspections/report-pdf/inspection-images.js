@@ -1,4 +1,3 @@
-const Jimp = require('jimp');
 const base64ItemImage = require('./base-64-item-image');
 const { getItemPhotoData } = require('../../utils/inspection');
 
@@ -44,7 +43,7 @@ module.exports = {
         const isSignatureItem = Boolean(itemSrc.signatureDownloadURL);
 
         if (isSignatureItem) {
-          return base64ItemImage(url, [600, 180], Jimp.PNG_FILTER_AUTO);
+          return base64ItemImage(url, [600, 180], null);
         }
         return base64ItemImage(url);
       })

@@ -1,8 +1,8 @@
-const Jimp = require('jimp');
+const { Jimp, JimpMime } = require('jimp');
 const assert = require('assert');
 
 const PREFIX = 'utils: images:';
-const MIME_TYPES = [Jimp.MIME_PNG, Jimp.MIME_JPEG, Jimp.MIME_GIF];
+const MIME_TYPES = [JimpMime.png, JimpMime.jpeg, JimpMime.gif];
 
 module.exports = {
   /**
@@ -19,15 +19,15 @@ module.exports = {
     const isGif = src.search(/gif/g) > -1;
 
     if (isJpg) {
-      return Jimp.MIME_JPEG;
+      return JimpMime.jpeg;
     }
 
     if (isPng) {
-      return Jimp.MIME_PNG;
+      return JimpMime.png;
     }
 
     if (isGif) {
-      return Jimp.MIME_GIF;
+      return JimpMime.gif;
     }
 
     return '';
@@ -38,19 +38,14 @@ module.exports = {
    * @param  {Buffer} fileBuffer
    * @return {Promise} - resolves {JimpImage}
    */
-  createImage(fileBuffer) {
+  async createImage(fileBuffer) {
     assert(fileBuffer instanceof Buffer, 'has file buffer');
 
-    return new Promise((resolve, reject) => {
-      Jimp.read(fileBuffer, (err, image) => {
-        if (err) {
-          return reject(
-            Error(`${PREFIX} createImage: error reading file: ${err}`)
-          );
-        }
-        resolve(image);
-      });
-    });
+    try {
+      return await Jimp.read(fileBuffer, { exifRotate: false });
+    } catch (err) {
+      throw Error(`${PREFIX} createImage: error reading file: ${err}`);
+    }
   },
 
   /**
@@ -61,26 +56,19 @@ module.exports = {
    * @param  {String} mimeType
    * @return {Promise} - resolves {Buffer}
    */
-  optimizeImage(image, mimeType) {
+  async optimizeImage(image, mimeType) {
     assert(
       image && typeof image.resize === 'function',
       'has JIMP image instance'
     );
     assert(MIME_TYPES.includes(mimeType), 'has supported mime type');
 
-    return new Promise((resolve, reject) => {
-      image
-        .resize(1500, Jimp.AUTO) // resize
-        .quality(76) // set JPEG quality
-        .getBuffer(mimeType, (err, data) => {
-          if (err) {
-            return reject(
-              Error(`${PREFIX} optimizeImage: error optimizing file: ${err}`)
-            );
-          }
-
-          resolve(data);
-        });
-    });
+    try {
+      return await image
+        .resize({ w: 1500 }) // maintains aspect ratio
+        .getBuffer(mimeType, mimeType === JimpMime.jpeg ? { quality: 76 } : {});
+    } catch (err) {
+      throw Error(`${PREFIX} optimizeImage: error optimizing file: ${err}`);
+    }
   },
 };

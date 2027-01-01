@@ -2,8 +2,8 @@ const request = require('supertest');
 const { expect } = require('chai');
 const path = require('path');
 const express = require('express');
-const fileParser = require('express-multipart-file-parser');
 const sinon = require('sinon');
+const parseFiles = require('../../../middleware/parse-files');
 const imageUtil = require('../../../utils/images');
 const storage = require('../../../services/storage');
 const propertiesModel = require('../../../models/properties');
@@ -192,7 +192,7 @@ function createApp() {
   app.post(
     '/t/:propertyId',
     stubAuth,
-    fileParser,
+    parseFiles,
     handler({ collection: () => {} }, { bucket: () => {} })
   );
   return app;
