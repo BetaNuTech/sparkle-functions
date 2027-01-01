@@ -1,7 +1,7 @@
 const { expect } = require('chai');
 const express = require('express');
 const request = require('supertest');
-const fileParser = require('express-multipart-file-parser');
+const parseFiles = require('../../../middleware/parse-files');
 const uuid = require('../../../test-helpers/uuid');
 const storageHelper = require('../../../test-helpers/storage');
 const mocking = require('../../../test-helpers/mocking');
@@ -69,7 +69,7 @@ function createApp() {
   app.post(
     '/t/:inspectionId/:itemId',
     stubAuth,
-    fileParser,
+    parseFiles,
     handler(db, storage)
   );
   return app;

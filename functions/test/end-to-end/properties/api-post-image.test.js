@@ -1,7 +1,7 @@
 const { expect } = require('chai');
 const express = require('express');
 const request = require('supertest');
-const fileParser = require('express-multipart-file-parser');
+const parseFiles = require('../../../middleware/parse-files');
 const uuid = require('../../../test-helpers/uuid');
 const storageHelper = require('../../../test-helpers/storage');
 const mocking = require('../../../test-helpers/mocking');
@@ -51,7 +51,7 @@ describe('Properties | API | POST Image', () => {
 
 function createApp() {
   const app = express();
-  app.post('/t/:propertyId', stubAuth, fileParser, handler(db, storage));
+  app.post('/t/:propertyId', stubAuth, parseFiles, handler(db, storage));
   return app;
 }
 

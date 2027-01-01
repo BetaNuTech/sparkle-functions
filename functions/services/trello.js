@@ -215,7 +215,7 @@ module.exports = {
       );
 
       // Handle Deleted Trello card
-      if (err.statusCode === 404) {
+      if (isNotFoundError(err)) {
         resultErr.code = DELETED_TRELLO_CARD_ERR_CODE;
       }
 
@@ -246,7 +246,6 @@ module.exports = {
         {
           responseType: 'json',
           method: 'POST',
-          json: true,
         }
       );
     } catch (err) {
@@ -255,7 +254,7 @@ module.exports = {
       );
 
       // Set Deleted Trello card error code
-      if (err.statusCode === 404) {
+      if (isNotFoundError(err)) {
         resultErr.code = DELETED_TRELLO_CARD_ERR_CODE;
       }
 
@@ -337,10 +336,9 @@ module.exports = {
       const response = await got(
         `https://api.trello.com/1/cards?idList=${listId}&keyFromSource=all&key=${apiKey}&token=${authToken}`,
         {
-          headers: { 'content-type': 'application/json' },
-          body: payload,
+          method: 'POST',
+          json: payload,
           responseType: 'json',
-          json: true,
         }
       );
       body = response && response.body;
@@ -353,7 +351,7 @@ module.exports = {
       );
 
       // Set Deleted Trello card error code
-      if (err.statusCode === 404) {
+      if (isNotFoundError(err)) {
         resultErr.code = DELETED_TRELLO_CARD_ERR_CODE;
       }
 
@@ -393,7 +391,6 @@ module.exports = {
       response = await got(trelloUpdateUrl, {
         responseType: 'json',
         method: 'PUT',
-        json: true,
       });
     } catch (err) {
       const resultErr = Error(
@@ -401,7 +398,7 @@ module.exports = {
       );
 
       // Set Deleted Trello card error code
-      if (err.statusCode === 404) {
+      if (isNotFoundError(err)) {
         resultErr.code = DELETED_TRELLO_CARD_ERR_CODE;
       }
 
@@ -431,11 +428,9 @@ module.exports = {
       response = await got(
         `https://api.trello.com/1/cards/${cardId}?key=${apiKey}&token=${authToken}`,
         {
-          headers: { 'content-type': 'application/json' },
-          body: { closed: archiving },
+          json: { closed: archiving },
           responseType: 'json',
           method: 'PUT',
-          json: true,
         }
       );
     } catch (err) {
@@ -444,7 +439,7 @@ module.exports = {
       );
 
       // Set Deleted Trello card error code
-      if (err.statusCode === 404) {
+      if (isNotFoundError(err)) {
         resultErr.code = DELETED_TRELLO_CARD_ERR_CODE;
       }
 
@@ -454,3 +449,13 @@ module.exports = {
     return response;
   },
 };
+
+/**
+ * Request failed because Trello
+ * could not find the resource
+ * @param  {Error} err
+ * @return {Boolean}
+ */
+function isNotFoundError(err) {
+  return Boolean(err.response && err.response.statusCode === 404);
+}

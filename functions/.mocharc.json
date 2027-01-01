@@ -1,0 +1,5 @@
+{
+  "exit": true,
+  "timeout": 0,
+  "file": ["./test/setup.js"]
+}

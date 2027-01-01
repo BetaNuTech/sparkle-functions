@@ -261,19 +261,19 @@ module.exports = {
     result.assignees = createAssigneesFromYardi(src.Employees);
 
     if (isYardiValue(src.CurrentStatus)) {
-      result.status = `${src.CurrentStatus[0]}`.toLowerCase();
+      result.status = yardiText(src.CurrentStatus[0]).toLowerCase();
     }
 
     if (isYardiValue(src.Category)) {
-      result.category = `${src.Category[0]}`.toLowerCase();
+      result.category = yardiText(src.Category[0]).toLowerCase();
     }
 
     if (isYardiValue(src.SubCategory)) {
-      result.subCategory = `${src.SubCategory[0]}`;
+      result.subCategory = yardiText(src.SubCategory[0]);
     }
 
     if (isYardiValue(src.VendorCode)) {
-      result.vendor = `${src.VendorCode[0]}`;
+      result.vendor = yardiText(src.VendorCode[0]);
     }
 
     if (isYardiValue(src.ServiceRequestBriefDescription)) {
@@ -297,19 +297,19 @@ module.exports = {
     }
 
     if (isYardiValue(src.Origin)) {
-      result.origin = `${src.Origin[0]}`;
+      result.origin = yardiText(src.Origin[0]);
     }
 
     if (isYardiValue(src.Priority)) {
-      result.priority = `${src.Priority[0]}`.toLowerCase();
+      result.priority = yardiText(src.Priority[0]).toLowerCase();
     }
 
     if (isYardiValue(src.UnitCode)) {
-      result.unit = `${src.UnitCode[0]}`;
+      result.unit = yardiText(src.UnitCode[0]);
     }
 
     if (isYardiValue(src.TenantCode)) {
-      result.resident = `${src.TenantCode[0]}`;
+      result.resident = yardiText(src.TenantCode[0]);
     }
 
     if (isYardiValue(src.UpdatedBy)) {
@@ -322,11 +322,12 @@ module.exports = {
 
     if (isYardiValue(src.HasPermissionToEnter)) {
       result.permissionToEnter =
-        `${src.HasPermissionToEnter[0]}`.toLowerCase() === 'true';
+        yardiText(src.HasPermissionToEnter[0]).toLowerCase() === 'true';
     }
 
     if (isYardiValue(src.TenantCaused)) {
-      result.tenantCaused = `${src.TenantCaused[0]}`.toLowerCase() === 'true';
+      result.tenantCaused =
+        yardiText(src.TenantCaused[0]).toLowerCase() === 'true';
     }
 
     if (isYardiValue(src.TechnicianNotes)) {
@@ -423,9 +424,7 @@ module.exports = {
     if (!messages || !isArray(messages) || !messages[0]) return [];
     const errors = messages[0].Error;
     if (!errors || !isArray(errors)) return [];
-    return errors
-      .map(err => `${err && err._ !== undefined ? err._ : err}`.trim())
-      .filter(Boolean);
+    return errors.map(yardiText).filter(Boolean);
   },
 
   /**
@@ -574,6 +573,8 @@ module.exports = {
       message: success ? '' : message.replace(/^Unsuccessful:/i, '').trim(),
     };
   },
+
+  yardiText,
 
   _getYardiPhoneNumbers: getYardiPhoneNumbers,
   _escapeXml: escapeXml,

@@ -29,7 +29,7 @@ module.exports = function createPublishTopicHandler(client) {
         await client.createTopic(target);
       }
 
-      await client.topic(target).publisher().publish(Buffer.from("msg"));
+      await client.topic(target).publishMessage({ data: Buffer.from("msg") });
 
       res.status(200).send(`Published to ${target}`).end();
     } catch (e) {

@@ -40,7 +40,6 @@ module.exports = {
           },
           responseType: 'json',
           method: 'POST',
-          json: true,
         }
       );
 
@@ -111,7 +110,6 @@ module.exports = {
         },
         responseType: 'json',
         method: 'POST',
-        json: true,
       }
     );
 
@@ -140,7 +138,6 @@ module.exports = {
         },
         responseType: 'json',
         method: 'GET',
-        json: true,
       }
     );
 
@@ -168,7 +165,6 @@ module.exports = {
           },
           responseType: 'json',
           method: 'GET',
-          json: true,
         }
       );
 
@@ -206,7 +202,6 @@ module.exports = {
           },
           responseType: 'json',
           method: 'POST',
-          json: true,
         }
       );
 

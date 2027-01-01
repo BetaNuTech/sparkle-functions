@@ -55,12 +55,10 @@ function stubPubSubClient(topicName = '', topicTest = () => {}, pubTest = () => 
     topic: (topic) => {
       topicTest(topic);
       return {
-        publisher: () => ({
-          publish: (msg) => {
-            pubTest(msg);
-            return Promise.resolve()
-          }
-        })
+        publishMessage: ({ data }) => {
+          pubTest(data);
+          return Promise.resolve()
+        }
       };
     },
     getTopics: () => ([[{ name: topicName }]]),

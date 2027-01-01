@@ -247,6 +247,20 @@ describe('Services | Yardi', () => {
   });
 
   describe('getYardiPropertyWorkOrder', () => {
+    it('reads elements which have attributes but no text', async () => {
+      sinon.stub(got, 'post').resolves({
+        body: createSoapResponse(
+          'GetServiceRequests',
+          '<ServiceRequests xmlns="" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><ServiceRequest HasAttachments="false"><ServiceRequestId>5</ServiceRequestId><VendorCode xsi:nil="true" /><Priority Code="1">High</Priority><CurrentStatus>Call</CurrentStatus></ServiceRequest></ServiceRequests>'
+        ),
+      });
+
+      const actual = await yardi.getYardiPropertyWorkOrder('prop', CONFIG, '5');
+      expect(actual.vendor).to.equal('');
+      expect(actual.priority).to.equal('high');
+      expect(actual.status).to.equal('call');
+    });
+
     it('requests the work order by ID', async () => {
       const post = sinon.stub(got, 'post').resolves({
         body: createSoapResponse(
