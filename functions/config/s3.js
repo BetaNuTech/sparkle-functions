@@ -25,6 +25,7 @@ if (!AWS_S3_BUCKET_NAME) {
 module.exports = {
   accessKeyId: AWS_S3_ACCESS_KEY_ID,
   secretAccessKey: AWS_S3_SECRET_ACCESS_KEY,
+  region: 'us-east-2',
   endpoint: 's3.amazonaws.com',
   inspectionReportBucket: AWS_S3_BUCKET_NAME,
 };

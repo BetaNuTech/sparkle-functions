@@ -350,6 +350,29 @@ module.exports = function patchTemplate(db, storage, completePublisher) {
       }
     }
 
+    // Request the report before responding. Cloud
+    // Functions throttles the CPU once a response is
+    // sent, which stalls or drops any later publish
+    if (needsNewReport) {
+      log.info(`${PREFIX} requesting new PDF Report for "${inspectionId}"`);
+
+      try {
+        await completePublisher.publish(
+          Buffer.from(
+            [inspectionId, incognitoMode ? '' : authorId]
+              .filter(Boolean)
+              .join('/')
+          )
+        );
+        log.info(
+          `${PREFIX} published completed inspection report request for: "${inspectionId}" successfully`
+        );
+      } catch (err) {
+        // Update is already saved, proceed with error
+        log.error(`${PREFIX} publish event failed: ${err}`);
+      }
+    }
+
     // Successful
     const payload = {
       data: {
@@ -375,28 +398,6 @@ module.exports = function patchTemplate(db, storage, completePublisher) {
     }
 
     res.status(201).send(payload);
-
-    // Return before updating inspection report PDF
-    if (!needsNewReport) {
-      return;
-    }
-
-    log.info(`${PREFIX} requesting new PDF Report for "${inspectionId}"`);
-
-    try {
-      await completePublisher.publish(
-        Buffer.from(
-          [inspectionId, incognitoMode ? '' : authorId]
-            .filter(Boolean)
-            .join('/')
-        )
-      );
-      log.info(
-        `${PREFIX} published completed inspection report request for: "${inspectionId}" successfully`
-      );
-    } catch (err) {
-      log.error(`${PREFIX} publish event failed: ${err}`);
-    }
   };
 };
 

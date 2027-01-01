@@ -1,5 +1,5 @@
 const express = require("express");
-const PubSub = require("@google-cloud/pubsub");
+const { PubSub } = require("@google-cloud/pubsub");
 const createPublishTopicHandler = require("./publish-topic");
 
 const PROJECT_ID = process.env.FIREBASE_PROJECT || "";

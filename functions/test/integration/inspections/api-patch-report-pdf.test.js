@@ -330,6 +330,61 @@ describe('Inspections | API | PATCH Report PDF', () => {
     const actual = publish.called;
     expect(actual).to.deep.equal(expected);
   });
+
+  it('waits for the PDF report request to be published before responding', async () => {
+    const propertyId = uuid();
+    const inspectionId = uuid();
+    const inspection = createInspection({ property: propertyId });
+    const property = mocking.createProperty();
+
+    // Stubs
+    sinon
+      .stub(inspectionsModel, 'findRecord')
+      .resolves(firebase.createDocSnapshot(inspectionId, inspection));
+    sinon
+      .stub(propertiesModel, 'findRecord')
+      .resolves(firebase.createDocSnapshot(propertyId, property));
+    sinon.stub(storageService, 'calculateInspectionFolderByteSize').resolves(0);
+    sinon.stub(inspectionsModel, 'updateRecord').resolves();
+    let isPublished = false;
+    sinon.stub(PUBLISHER, 'publish').callsFake(async () => {
+      await new Promise(resolve => setTimeout(resolve, 50));
+      isPublished = true;
+    });
+
+    await request(createApp())
+      .patch(`/${inspectionId}`)
+      .send()
+      .expect(201);
+
+    expect(isPublished).to.equal(true);
+  });
+
+  it('responds with an error when the PDF report request cannot be published', async () => {
+    const propertyId = uuid();
+    const inspectionId = uuid();
+    const inspection = createInspection({ property: propertyId });
+    const property = mocking.createProperty();
+
+    // Stubs
+    sinon
+      .stub(inspectionsModel, 'findRecord')
+      .resolves(firebase.createDocSnapshot(inspectionId, inspection));
+    sinon
+      .stub(propertiesModel, 'findRecord')
+      .resolves(firebase.createDocSnapshot(propertyId, property));
+    sinon.stub(storageService, 'calculateInspectionFolderByteSize').resolves(0);
+    sinon.stub(inspectionsModel, 'updateRecord').resolves();
+    sinon.stub(PUBLISHER, 'publish').rejects(Error('publish timeout'));
+
+    const res = await request(createApp())
+      .patch(`/${inspectionId}`)
+      .send()
+      .expect('Content-Type', /application\/vnd.api\+json/)
+      .expect(500);
+
+    expect(res.body.errors[0].detail).to.contain('PDF report');
+  });
 });
 
 function createApp() {

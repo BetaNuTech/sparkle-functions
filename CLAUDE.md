@@ -138,7 +138,7 @@ Testing requires `.env.test` file with test environment configuration.
 - **Unit Tests**: `.spec.js` files alongside source code
 - **Integration Tests**: `/test/integration/` - test with real Firebase connections
 - **End-to-End Tests**: `/test/end-to-end/` - full workflow testing
-- Test setup in `/test/setup.js` with Mocha configuration in `/test/mocha.opts`
+- Test setup in `/test/setup.js` with Mocha configuration in `.mocharc.json`
 
 ## Key Dependencies
 

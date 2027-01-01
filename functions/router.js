@@ -3,7 +3,6 @@ const assert = require('assert');
 const express = require('express');
 const bodyParser = require('body-parser');
 const swaggerUi = require('swagger-ui-express');
-const fileParser = require('express-multipart-file-parser');
 const slack = require('./slack');
 const trello = require('./trello');
 const deficiencies = require('./deficient-items');
@@ -17,6 +16,7 @@ const clients = require('./clients');
 const teams = require('./teams');
 const authUser = require('./utils/auth-firebase-user');
 const authUserCrud = require('./middleware/auth-user-crud');
+const parseFiles = require('./middleware/parse-files');
 const authTrelloReq = require('./utils/auth-trello-request');
 const swaggerDocument = require('./swagger.json');
 const config = require('./config');
@@ -97,7 +97,7 @@ module.exports = (db, auth, settings, storage, pubsubClient) => {
       team: true,
       property: true,
     }),
-    fileParser,
+    parseFiles,
     inspections.api.postTemplateItemImage(db, storage)
   );
 
@@ -336,7 +336,7 @@ module.exports = (db, auth, settings, storage, pubsubClient) => {
       admin: true,
       corporate: true,
     }),
-    fileParser,
+    parseFiles,
     properties.api.postImage(db, storage)
   );
 
@@ -466,7 +466,7 @@ module.exports = (db, auth, settings, storage, pubsubClient) => {
       team: true,
       property: true,
     }),
-    fileParser,
+    parseFiles,
     deficiencies.api.postImage(db, storage)
   );
 
